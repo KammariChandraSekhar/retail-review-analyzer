@@ -32,7 +32,10 @@ models = available_models()
 if not models:
     st.error("No Flash models are available for this API key.")
     st.stop()
-MODEL = st.sidebar.selectbox("AI model", models)
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
+MODEL = st.sidebar.selectbox(
+    "AI model", models,
+    index=models.index(DEFAULT_MODEL) if DEFAULT_MODEL in models else 0)
 st.sidebar.caption("Flash models are fast and included in the free tier.")
 
 
