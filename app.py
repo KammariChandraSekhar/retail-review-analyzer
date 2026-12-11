@@ -5,7 +5,7 @@ from google import genai
 from google.genai import types
 
 # ---- Settings ----
-MODEL = "gemini-flash-latest"   # the AI model; free tier
+
 MAX_REVIEWS = 100               # keeps us inside free limits
 THEMES = ["Delivery", "Sizing & Fit", "Product Quality", "Returns & Refunds",
           "Payments", "Customer Support", "App/Website", "Pricing & Offers", "Other"]
@@ -14,6 +14,26 @@ st.set_page_config(page_title="Retail Review Analyzer", page_icon="🛍️", lay
 st.title("🛍️ Retail Review Analyzer")
 st.caption("Upload customer reviews. AI tags each one with sentiment and a theme, "
            "so you can see what to fix first.")
+
+@st.cache_data(ttl=3600)
+def available_models():
+    """Ask Google which fast 'Flash' models this API key can use."""
+    client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+    skip = ["image", "tts", "audio", "live", "embedding"]
+    names = []
+    for m in client.models.list():
+        name = m.name.replace("models/", "")
+        if ("generateContent" in (m.supported_actions or [])
+                and "flash" in name and not any(s in name for s in skip)):
+            names.append(name)
+    return sorted(names, reverse=True)
+
+models = available_models()
+if not models:
+    st.error("No Flash models are available for this API key.")
+    st.stop()
+MODEL = st.sidebar.selectbox("AI model", models)
+st.sidebar.caption("Flash models are fast and included in the free tier.")
 
 
 def analyze(reviews):
